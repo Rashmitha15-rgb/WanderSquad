@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Register — WanderSquad{% endblock %}
+{% block content %}
+<div class="auth-page register-page">
+  <div class="auth-visual">
+    <div class="auth-visual-inner">
+      <div class="auth-tag">Join the Community</div>
+      <h1 class="auth-headline">Your next<br/>adventure<br/>starts here</h1>
+      <p class="auth-sub">Create your profile, find travel groups, and connect with thousands of explorers worldwide.</p>
+    </div>
+  </div>
+  <div class="auth-form-side">
+    <div class="auth-card auth-card-wide">
+      <div class="auth-card-header">
+        <span class="brand-mark">✦ WanderSquad</span>
+        <h2>Create your account</h2>
+        <p>Join a global community of travellers</p>
+      </div>
+      <form method="post" enctype="multipart/form-data" class="auth-form">
+        {% csrf_token %}
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label>First Name</label>
+            <input type="text" name="first_name" placeholder="Riya" value="{{ form.first_name.value|default:'' }}"/>
+          </div>
+          <div class="field-group">
+            <label>Last Name</label>
+            <input type="text" name="last_name" placeholder="Sharma" value="{{ form.last_name.value|default:'' }}"/>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Username</label>
+          <input type="text" name="username" placeholder="riya_travels" required value="{{ form.username.value|default:'' }}"/>
+        </div>
+        <div class="field-group">
+          <label>Email</label>
+          <input type="email" name="email" placeholder="riya@example.com" required value="{{ form.email.value|default:'' }}"/>
+        </div>
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Min 6 chars" required/>
+          </div>
+          <div class="field-group">
+            <label>Confirm Password</label>
+            <input type="password" name="password2" placeholder="Repeat" required/>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label>Phone</label>
+            <input type="text" name="phone" placeholder="+91 98765 43210" value="{{ form.phone.value|default:'' }}"/>
+          </div>
+          <div class="field-group">
+            <label>Location</label>
+            <input type="text" name="location" placeholder="Bengaluru, India" value="{{ form.location.value|default:'' }}"/>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Travel Style</label>
+          <select name="travel_type">
+            <option value="">-- Select --</option>
+            {% for val, label in form.fields.travel_type.choices %}
+              {% if val %}<option value="{{ val }}" {% if form.travel_type.value == val %}selected{% endif %}>{{ label }}</option>{% endif %}
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Bio <span class="field-optional">(optional)</span></label>
+          <textarea name="bio" rows="2" placeholder="Tell fellow travellers a bit about yourself...">{{ form.bio.value|default:'' }}</textarea>
+        </div>
+        <div class="field-group">
+          <label>Profile Photo <span class="field-optional">(optional)</span></label>
+          <input type="file" name="avatar" accept="image/*"/>
+        </div>
+        {% if form.errors %}
+          <div class="form-error">
+            {% for field, errors in form.errors.items %}
+              {% for error in errors %}{{ error }}<br/>{% endfor %}
+            {% endfor %}
+          </div>
+        {% endif %}
+        <button type="submit" class="btn-primary-full">Create Account</button>
+      </form>
+      <p class="auth-switch">Already a member? <a href="{% url 'login' %}">Sign in →</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

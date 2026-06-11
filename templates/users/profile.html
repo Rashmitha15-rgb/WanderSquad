@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}My Profile — WanderSquad{% endblock %}
+{% block content %}
+<div class="page-container page-narrow">
+  <div class="page-hero">
+    <h1 class="page-title">My Profile</h1>
+  </div>
+  <div class="card">
+    <form method="post" enctype="multipart/form-data" class="profile-form">
+      {% csrf_token %}
+      <div class="profile-avatar-section">
+        {% if user.avatar %}
+          <img src="{{ user.avatar.url }}" class="profile-avatar-img" alt="avatar"/>
+        {% else %}
+          <div class="profile-avatar-placeholder">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</div>
+        {% endif %}
+        <div>
+          <p class="profile-name">{{ user.full_name }}</p>
+          <p class="profile-email">{{ user.email }}</p>
+          <div class="field-group" style="margin-top:8px">
+            <input type="file" name="avatar" accept="image/*"/>
+          </div>
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="field-group">
+          <label>First Name</label>
+          <input type="text" name="first_name" value="{{ user.first_name }}"/>
+        </div>
+        <div class="field-group">
+          <label>Last Name</label>
+          <input type="text" name="last_name" value="{{ user.last_name }}"/>
+        </div>
+        <div class="field-group">
+          <label>Phone</label>
+          <input type="text" name="phone" value="{{ user.phone }}"/>
+        </div>
+        <div class="field-group">
+          <label>Location</label>
+          <input type="text" name="location" value="{{ user.location }}"/>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Travel Style</label>
+        <select name="travel_type">
+          {% for val, label in form.fields.travel_type.choices %}
+            {% if val %}<option value="{{ val }}" {% if user.travel_type == val %}selected{% endif %}>{{ label }}</option>{% endif %}
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Bio</label>
+        <textarea name="bio" rows="3">{{ user.bio }}</textarea>
+      </div>
+      <button type="submit" class="btn-primary">Save Changes</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

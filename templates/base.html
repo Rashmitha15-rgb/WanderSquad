@@ -1,0 +1,52 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>{% block title %}WanderSquad{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{% static 'css/main.css' %}"/>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<nav class="navbar">
+  <a href="{% url 'dashboard' %}" class="nav-brand">
+    <span class="brand-icon">✦</span> WanderSquad
+  </a>
+  <div class="nav-links">
+    <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a>
+    <a href="{% url 'group_list' %}" class="nav-link {% if 'group' in request.resolver_match.url_name %}active{% endif %}">Explore</a>
+    <a href="{% url 'group_create' %}" class="nav-link">+ New Group</a>
+    <a href="{% url 'my_groups' %}" class="nav-link">My Groups</a>
+  </div>
+  <div class="nav-right">
+    <a href="{% url 'profile' %}" class="avatar-btn">
+      {% if user.avatar %}
+        <img src="{{ user.avatar.url }}" alt="avatar"/>
+      {% else %}
+        <span>{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
+      {% endif %}
+    </a>
+    <a href="{% url 'logout' %}" class="nav-logout">Sign out</a>
+  </div>
+</nav>
+{% endif %}
+
+<div class="messages-container">
+{% for msg in messages %}
+  <div class="flash flash-{{ msg.tags }}">{{ msg }}</div>
+{% endfor %}
+</div>
+
+<main class="main-content">
+{% block content %}{% endblock %}
+</main>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

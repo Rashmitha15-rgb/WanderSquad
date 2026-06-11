@@ -1,0 +1,33 @@
+<div class="group-card">
+  <a href="{% url 'group_detail' group.pk %}" class="group-card-link">
+    <div class="group-card-cover" style="background: var(--grad-{{ group.group_type|default:'other' }})">
+      {% if group.cover_image %}
+        <img src="{{ group.cover_image.url }}" alt="{{ group.name }}"/>
+      {% else %}
+        <span class="cover-icon">
+          {% if group.group_type == 'adventure' %}🧗
+          {% elif group.group_type == 'leisure' %}🌅
+          {% elif group.group_type == 'cultural' %}🏛
+          {% elif group.group_type == 'trekking' %}🥾
+          {% elif group.group_type == 'beach' %}🏖
+          {% elif group.group_type == 'wildlife' %}🦁
+          {% elif group.group_type == 'pilgrimage' %}🛕
+          {% else %}✈{% endif %}
+        </span>
+      {% endif %}
+      <span class="group-privacy-badge">{% if group.is_private %}🔒 Private{% else %}🌍 Public{% endif %}</span>
+    </div>
+    <div class="group-card-body">
+      <div class="group-card-type">{{ group.get_group_type_display }}</div>
+      <h3 class="group-card-name">{{ group.name }}</h3>
+      <p class="group-card-dest">📍 {{ group.destination }}</p>
+      <p class="group-card-dates">📅 {{ group.departure }} → {{ group.return_date }}</p>
+      <div class="group-card-footer">
+        <span class="group-members">👥 {{ group.member_count }} / {{ group.max_members }}</span>
+        {% if group.is_owner %}<span class="owner-badge">Owner</span>{% endif %}
+        {% if group.my_status == 'approved' and not group.is_owner %}<span class="joined-badge">Joined</span>{% endif %}
+        {% if group.my_status == 'pending' %}<span class="pending-badge">Pending</span>{% endif %}
+      </div>
+    </div>
+  </a>
+</div>

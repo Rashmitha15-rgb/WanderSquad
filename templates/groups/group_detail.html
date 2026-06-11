@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+{% block title %}{{ group.name }} — WanderSquad{% endblock %}
+{% block content %}
+<div class="page-container">
+
+  <!-- Group Hero -->
+  <div class="group-hero" style="background: var(--grad-{{ group.group_type }})">
+    {% if group.cover_image %}
+      <img src="{{ group.cover_image.url }}" class="group-hero-img" alt="{{ group.name }}"/>
+    {% endif %}
+    <div class="group-hero-overlay">
+      <div class="group-hero-content">
+        <div class="group-hero-meta">
+          <span class="group-type-tag">{{ group.get_group_type_display }}</span>
+          <span class="privacy-tag">{% if group.is_private %}🔒 Private{% else %}🌍 Public{% endif %}</span>
+        </div>
+        <h1 class="group-hero-title">{{ group.name }}</h1>
+        <p class="group-hero-dest">📍 {{ group.destination }}</p>
+        <p class="group-hero-dates">📅 {{ group.departure|date:"d M Y" }} → {{ group.return_date|date:"d M Y" }}</p>
+        <p class="group-hero-members">👥 {{ group.member_count }} / {{ group.max_members }} members</p>
+      </div>
+      <div class="group-hero-actions">
+        {% if is_owner %}
+          <a href="{% url 'group_edit' group.pk %}" class="btn-outline-white">Edit Group</a>
+        {% elif my_status == 'approved' %}
+          <span class="status-chip status-approved">✓ You're a member</span>
+        {% elif my_status == 'pending' %}
+          <span class="status-chip status-pending">⏳ Request pending</span>
+        {% elif my_status == 'rejected' %}
+          <span class="status-chip status-rejected">✗ Request rejected</span>
+        {% elif my_status == 'blocked' %}
+          <span class="status-chip status-blocked">🚫 You are blocked</span>
+        {% elif group.is_private %}
+          <a href="{% url 'request_join' group.pk %}" class="btn-primary-white">Request to Join</a>
+        {% else %}
+          <a href="{% url 'request_join' group.pk %}" class="btn-primary-white">Join Group</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-layout">
+    <!-- Left: Info + Members + Pending -->
+    <div class="detail-sidebar">
+
+      <!-- Description -->
+      <div class="card">
+        <h3 class="card-title">About</h3>
+        <p class="group-description">{{ group.description }}</p>
+      </div>
+
+      <!-- Members -->
+      <div class="card">
+        <h3 class="card-title">Members ({{ members|length }})</h3>
+        <div class="member-list">
+          {% for m in members %}
+          <div class="member-row">
+            <div class="member-avatar">
+              {% if m.user.avatar %}
+                <img src="{{ m.user.avatar.url }}" alt="{{ m.user.full_name }}"/>
+              {% else %}
+                <span>{{ m.user.first_name|first|upper }}{{ m.user.last_name|first|upper }}</span>
+              {% endif %}
+            </div>
+            <div class="member-info">
+              <span class="member-name">{{ m.user.full_name }}</span>
+              {% if m.user == group.created_by %}<span class="owner-tag">Owner</span>{% endif %}
+              {% if m.user.travel_type %}<span class="member-type">{{ m.user.get_travel_type_display }}</span>{% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Pending Requests (Owner only) -->
+      {% if is_owner and pending %}
+      <div class="card card-accent">
+        <h3 class="card-title">Join Requests ({{ pending|length }})</h3>
+        {% for req in pending %}
+        <div class="request-row">
+          <div class="member-avatar">
+            {% if req.user.avatar %}
+              <img src="{{ req.user.avatar.url }}" alt="{{ req.user.full_name }}"/>
+            {% else %}
+              <span>{{ req.user.first_name|first|upper }}{{ req.user.last_name|first|upper }}</span>
+            {% endif %}
+          </div>
+          <div class="request-info">
+            <span class="member-name">{{ req.user.full_name }}</span>
+            <span class="request-date">{{ req.joined_at|date:"d M" }}</span>
+          </div>
+          <div class="request-actions">
+            <form method="post" action="{% url 'manage_member' group.pk req.user.pk %}" style="display:inline">
+              {% csrf_token %}
+              <input type="hidden" name="status" value="approved"/>
+              <button type="submit" class="btn-sm btn-approve">✓</button>
+            </form>
+            <form method="post" action="{% url 'manage_member' group.pk req.user.pk %}" style="display:inline">
+              {% csrf_token %}
+              <input type="hidden" name="status" value="rejected"/>
+              <button type="submit" class="btn-sm btn-reject">✗</button>
+            </form>
+            <form method="post" action="{% url 'manage_member' group.pk req.user.pk %}" style="display:inline">
+              {% csrf_token %}
+              <input type="hidden" name="status" value="blocked"/>
+              <button type="submit" class="btn-sm btn-block">🚫</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- All Members Management (Owner) -->
+      {% if is_owner and members|length > 1 %}
+      <div class="card">
+        <h3 class="card-title">Manage Members</h3>
+        {% for m in members %}
+          {% if m.user != request.user %}
+          <div class="request-row">
+            <div class="member-info" style="flex:1">
+              <span class="member-name">{{ m.user.full_name }}</span>
+              <span class="status-tiny status-{{ m.status }}">{{ m.status }}</span>
+            </div>
+            <div class="request-actions">
+              {% if m.status != 'blocked' %}
+              <form method="post" action="{% url 'manage_member' group.pk m.user.pk %}" style="display:inline">
+                {% csrf_token %}
+                <input type="hidden" name="status" value="blocked"/>
+                <button type="submit" class="btn-sm btn-block" title="Block">🚫</button>
+              </form>
+              {% else %}
+              <form method="post" action="{% url 'manage_member' group.pk m.user.pk %}" style="display:inline">
+                {% csrf_token %}
+                <input type="hidden" name="status" value="approved"/>
+                <button type="submit" class="btn-sm btn-approve" title="Unblock">↩</button>
+              </form>
+              {% endif %}
+            </div>
+          </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+
+    </div>
+
+    <!-- Right: Chat -->
+    <div class="detail-main">
+      <div class="card chat-card">
+        <h3 class="card-title">Group Chat</h3>
+        {% if can_chat %}
+          <div class="chat-messages" id="chatBox">
+            {% if chat_messages %}
+              {% for msg in chat_messages %}
+              <div class="chat-msg {% if msg.user == request.user %}chat-msg-mine{% endif %}">
+                <div class="chat-msg-avatar">
+                  {% if msg.user.avatar %}
+                    <img src="{{ msg.user.avatar.url }}" alt="{{ msg.user.full_name }}"/>
+                  {% else %}
+                    <span>{{ msg.user.first_name|first|upper }}{{ msg.user.last_name|first|upper }}</span>
+                  {% endif %}
+                </div>
+                <div class="chat-msg-bubble">
+                  <div class="chat-msg-header">
+                    <span class="chat-msg-name">{{ msg.user.full_name }}</span>
+                    <span class="chat-msg-time">{{ msg.sent_at|date:"d M, H:i" }}</span>
+                  </div>
+                  <p class="chat-msg-text">{{ msg.message }}</p>
+                </div>
+              </div>
+              {% endfor %}
+            {% else %}
+              <div class="chat-empty">No messages yet. Start the conversation!</div>
+            {% endif %}
+          </div>
+          {% if is_owner or my_status == 'approved' %}
+          <form method="post" action="{% url 'post_message' group.pk %}" class="chat-form">
+            {% csrf_token %}
+            <input type="text" name="message" placeholder="Type a message..." autocomplete="off" class="chat-input"/>
+            <button type="submit" class="btn-send">Send ↗</button>
+          </form>
+          {% else %}
+          <div class="chat-notice">Join the group to participate in the chat.</div>
+          {% endif %}
+        {% else %}
+          <div class="chat-locked">
+            <div class="locked-icon">🔒</div>
+            <p>This is a private group. Request to join to see the chat.</p>
+            {% if not my_status %}
+            <a href="{% url 'request_join' group.pk %}" class="btn-primary">Request to Join</a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  const chatBox = document.getElementById('chatBox');
+  if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+</script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}My Groups — WanderSquad{% endblock %}
+{% block content %}
+<div class="page-container">
+  <div class="page-hero">
+    <h1 class="page-title">My Groups</h1>
+    <a href="{% url 'group_create' %}" class="btn-primary">+ Create Group</a>
+  </div>
+
+  <div class="section-block">
+    <h2 class="section-title">Groups I Own</h2>
+    {% if owned %}
+      <div class="group-grid">{% for g in owned %}{% include 'groups/partials/group_card.html' with group=g %}{% endfor %}</div>
+    {% else %}
+      <div class="empty-state"><p>You haven't created any groups yet.</p></div>
+    {% endif %}
+  </div>
+
+  <div class="section-block">
+    <h2 class="section-title">Groups I've Joined</h2>
+    {% if joined %}
+      <div class="group-grid">{% for g in joined %}{% include 'groups/partials/group_card.html' with group=g %}{% endfor %}</div>
+    {% else %}
+      <div class="empty-state"><p>No joined groups yet. <a href="{% url 'group_list' %}">Explore →</a></p></div>
+    {% endif %}
+  </div>
+
+  <div class="section-block">
+    <h2 class="section-title">Pending Requests</h2>
+    {% if pending %}
+      <div class="group-grid">{% for g in pending %}{% include 'groups/partials/group_card.html' with group=g %}{% endfor %}</div>
+    {% else %}
+      <div class="empty-state"><p>No pending requests.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

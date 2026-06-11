@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Group — WanderSquad{% endblock %}
+{% block content %}
+<div class="page-container page-narrow">
+  <div class="page-hero">
+    <div>
+      <h1 class="page-title">{{ action }} a Group</h1>
+      <p class="page-subtitle">Fill in the details and invite fellow travellers</p>
+    </div>
+  </div>
+  <div class="card">
+    <form method="post" enctype="multipart/form-data" class="group-form">
+      {% csrf_token %}
+      <div class="field-group">
+        <label>Group Name <span class="req">*</span></label>
+        <input type="text" name="name" value="{{ form.name.value|default:'' }}" placeholder="e.g. Kedarnath Trek 2025" required/>
+      </div>
+      <div class="form-grid-2">
+        <div class="field-group">
+          <label>Group Type <span class="req">*</span></label>
+          <select name="group_type" required>
+            {% for val, label in form.fields.group_type.choices %}
+              <option value="{{ val }}" {% if form.group_type.value == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Destination <span class="req">*</span></label>
+          <input type="text" name="destination" value="{{ form.destination.value|default:'' }}" placeholder="e.g. Kedarnath, Uttarakhand" required/>
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="field-group">
+          <label>Departure Date <span class="req">*</span></label>
+          <input type="date" name="departure" value="{{ form.departure.value|default:'' }}" required/>
+        </div>
+        <div class="field-group">
+          <label>Return Date <span class="req">*</span></label>
+          <input type="date" name="return_date" value="{{ form.return_date.value|default:'' }}" required/>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Max Members</label>
+        <input type="number" name="max_members" value="{{ form.max_members.value|default:20 }}" min="2" max="200"/>
+      </div>
+      <div class="field-group">
+        <label>Description <span class="req">*</span></label>
+        <textarea name="description" rows="4" placeholder="Describe the trip plan, itinerary, requirements..." required>{{ form.description.value|default:'' }}</textarea>
+      </div>
+      <div class="field-group">
+        <label>Cover Image <span class="field-optional">(optional)</span></label>
+        <input type="file" name="cover_image" accept="image/*"/>
+      </div>
+      <div class="field-group toggle-group">
+        <label class="toggle-label">
+          <input type="checkbox" name="is_private" {% if form.is_private.value %}checked{% endif %} class="toggle-input"/>
+          <span class="toggle-track"></span>
+          <span class="toggle-text">
+            <strong>Private Group</strong>
+            <span>Members need to request to join and be approved by you</span>
+          </span>
+        </label>
+      </div>
+      {% if form.errors %}
+      <div class="form-error">
+        {% for field, errors in form.errors.items %}
+          {% for error in errors %}{{ field }}: {{ error }}<br/>{% endfor %}
+        {% endfor %}
+      </div>
+      {% endif %}
+      <div class="form-actions">
+        <a href="{% url 'group_list' %}" class="btn-outline">Cancel</a>
+        <button type="submit" class="btn-primary">{{ action }} Group</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
